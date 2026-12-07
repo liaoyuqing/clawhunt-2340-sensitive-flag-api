@@ -1,9 +1,9 @@
 # 关键实现摘录
 
-与仓库逐字一致，供评审直接对上仓库原文；行号对应提交 cb7108a 之后的实现行（该提交只增删文档，源码行号未变）。
+与仓库逐字一致，供评审直接对上仓库原文；行号对应提交 90ec04a 的实现行（该提交起的文档改动不影响源码行号）。
 
 ## ① 处置状态迁移表与主管边
-文件 app/services/state_machine.py:17-25
+文件 app/services/state_machine.py:17-24（中间空行已省略）
 
 ```python
 TRANSITIONS: dict[str, frozenset[str]] = {
