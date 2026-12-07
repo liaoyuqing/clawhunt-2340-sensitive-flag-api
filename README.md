@@ -125,4 +125,14 @@ python scripts/export_openapi.py
 | `tests/test_flag_api.py` | 列表筛选与前后文、手工新增、OpenAPI 契约 |
 | `tests/test_textmatch.py` | 归一化与偏移映射、上下文窗口 |
 
-`evidence/api-demo.log` 是对真实 PG16 + 跑起来的 uvicorn 服务的逐条 HTTP 实测（含每一步的请求体与响应体）。
+`evidence/api-demo.log` 是逐条 HTTP 实测记录（每步请求体与响应体），由 `scripts/walkthrough.py` 生成：
+该脚本在 `TEST_DATABASE_URL` 指向的 PG16 里另建一个 `ip_demo_<hex>` schema 跑 `alembic upgrade head`，
+用 `TestClient`（不监听端口）驱动 AC1–AC4 与审计，全部期望断言通过才写日志、打印 `RESULT: ALL EXPECTATIONS PASSED`，
+结束后 `DROP SCHEMA`；任何期望不符则打印 `[FAIL]`、写 `N FAILED` 并以非 0 退出。
+
+```powershell
+$env:TEST_DATABASE_URL = 'postgresql+psycopg://ipapp:<password>@<pg-host>:5432/ip_app_test'
+python scripts/walkthrough.py    # 末行 RESULT: ALL EXPECTATIONS PASSED，退出码 0
+```
+
+`docs/checks/impl-digest.md` 是评审用的关键实现摘录（与源码逐字一致，标文件与行号区间）。

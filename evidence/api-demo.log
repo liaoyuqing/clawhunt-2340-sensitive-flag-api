@@ -1,66 +1,68 @@
-GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/sensitive-flags?disposition=pending&flag_type=personal_info  -> HTTP 200
-  {"items": [{"id": "6f1c2b1e-0000-4000-8000-000000000001", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "fragment_text": "13800001111", "flag_type": "personal_info", "source": "auto", "context_before": "报名请联系嘉宾助理，电话", "context_after": "，工作日九点后拨打。", "disposition": "pending", "disposition_note": null, "disposed_by": null, "disposed_at": null, "version": 1, "org_id": "6f1c2b1e-0000-4000-8000-00000000a001", "site_id": "6f1c2b1e-0000-4000-8000-00000000a002", "created_at": "2026-12-07T21:59:56.292760+08:00", "created_by": "u-detector", "updated_at": "2026-12-07T21:59:56.292760+08:00"}], "total": 1, "counts": {"pending": 3, "keep": 0, "remove": 0, "need_license": 0}}
+GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/sensitive-flags?disposition=pending&flag_type=personal_info
+  -> HTTP 200
+  {"items":[{"id":"6f1c2b1e-0000-4000-8000-000000000001","project_id":"6f1c2b1e-0000-4000-8000-00000000b001","fragment_text":"13800001111","flag_type":"personal_info","source":"auto","context_before":"报名请联系嘉宾助理，电话","context_after":"，工作日九点后拨打。","disposition":"pending","disposition_note":null,"disposed_by":null,"disposed_at":null,"version":1,"org_id":"6f1c2b1e-0000-4000-8000-00000000a001","site_id":"6
   [PASS] list pending personal_info flags: expected HTTP 200, got 200
   item.fragment_text=13800001111 context_before=报名请联系嘉宾助理，电话 context_after=，工作日九点后拨打。
-PATCH /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001 {"status": "ready"} -> HTTP 409
+PATCH /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001 {"status": "ready"}
+  -> HTTP 409
   {"detail": {"code": "project_not_ready", "message": "project has unresolved sensitive flags", "unresolved_count": 3, "pending_count": 3, "need_license_count": 0, "status_counts": {"pending": 3, "need_license": 0}, "blocking_statuses": ["pending", "need_license"]}}
   [PASS] AC1 ready while flags are pending: expected HTTP 409, got 409
   AC1 unresolved_count=3 pending_count=3
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep"} -> HTTP 422
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep"}
+  -> HTTP 422
   {"detail": [{"type": "value_error", "loc": ["body"], "msg": "Value error, note is required when disposition is keep", "input": {"disposition": "keep"}, "ctx": {"error": {}}}]}
   [PASS] AC2 keep without note: expected HTTP 422, got 422
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep", "note": "号码公开"} -> HTTP 422
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep", "note": "号码公开"}
+  -> HTTP 422
   {"detail": [{"type": "value_error", "loc": ["body"], "msg": "Value error, note must contain at least 5 characters", "input": {"disposition": "keep", "note": "号码公开"}, "ctx": {"error": {}}}]}
-  [PASS] note boundary: 4 characters: expected HTTP 422, got 422
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "need_license", "note": "已向本人申请"} -> HTTP 200
-  {"flag": {"id": "6f1c2b1e-0000-4000-8000-000000000001", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "fragment_text": "13800001111", "flag_type": "personal_info", "source": "auto", "context_before": "报名请联系嘉宾助理，电话", "context_after": "，工作日九点后拨打。", "disposition": "need_license", "disposition_note": "已向本人申请", "disposed_by": "u-editor-01", "disposed_at": "2026-12-07T21:59:58.661692+08:00", "version": 2, "org_id": "6f1c2b1e-0000-4000-8000-00000000a001", "site_id": "6f1c2b1e-0000-4000-8000-00000000a002", "created_at": "2026-12-07T21:59:56.292760+08:00", "created_by": "u-detector", "updated_at": "2026-12-07T21:59:58.769851+08:00"}, "previous_disposition": "pending", "stale_assets_marked": [], "stale_assets_cleared": [], "audit_log_id": "e6297969-1248-43dc-8daf-503ab731377a"}
+  [PASS] AC2 note boundary: 4 characters: expected HTTP 422, got 422
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "need_license", "note": "已向本人申请"}
+  -> HTTP 200
+  disposition=need_license version=2
   [PASS] pending -> need_license: expected HTTP 200, got 200
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep", "note": "授权函已归档"} -> HTTP 403
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep", "note": "授权函已归档"}
+  -> HTTP 403
   {"detail": {"code": "supervisor_role_required", "message": "only a supervisor may confirm a licence and move a flag from need_license to keep", "required_role": "supervisor"}}
   [PASS] AC3 content editor need_license -> keep: expected HTTP 403, got 403
-  AC3 detail.code=supervisor_role_required
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "remove"} -> HTTP 409
+  AC3 detail.code=supervisor_role_required required_role=supervisor
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "remove"}
+  -> HTTP 409
   {"detail": {"code": "invalid_disposition_transition", "message": "cannot move a flag from need_license to remove", "allowed": ["keep"]}}
   [PASS] need_license -> remove is not an allowed edge: expected HTTP 409, got 409
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep", "note": "授权函已归档"} -> HTTP 200
-  {"flag": {"id": "6f1c2b1e-0000-4000-8000-000000000001", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "fragment_text": "13800001111", "flag_type": "personal_info", "source": "auto", "context_before": "报名请联系嘉宾助理，电话", "context_after": "，工作日九点后拨打。", "disposition": "keep", "disposition_note": "授权函已归档", "disposed_by": "u-sup-01", "disposed_at": "2026-12-07T22:00:01.384015+08:00", "version": 3, "org_id": "6f1c2b1e-0000-4000-8000-00000000a001", "site_id": "6f1c2b1e-0000-4000-8000-00000000a002", "created_at": "2026-12-07T21:59:56.292760+08:00", "created_by": "u-detector", "updated_at": "2026-12-07T22:00:01.486218+08:00"}, "previous_disposition": "need_license", "stale_assets_marked": [], "stale_assets_cleared": [], "audit_log_id": "2d6ca1dd-828c-4b2f-a644-7c584be620a4"}
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000001/dispose {"disposition": "keep", "note": "授权函已归档"}
+  -> HTTP 200
+  disposition=keep disposed_by=u-sup-01
   [PASS] AC3 supervisor need_license -> keep: expected HTTP 200, got 200
-  AC3 actor=u-sup-01 disposition=keep
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000003/dispose {"disposition": "remove"} -> HTTP 200
-  {"flag": {"id": "6f1c2b1e-0000-4000-8000-000000000003", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "fragment_text": "Acme Brand", "flag_type": "third_party_brand", "source": "auto", "context_before": "联名礼物由 ", "context_after": " 提供。", "disposition": "remove", "disposition_note": null, "disposed_by": "u-editor-01", "disposed_at": "2026-12-07T22:00:03.059060+08:00", "version": 2, "org_id": "6f1c2b1e-0000-4000-8000-00000000a001", "site_id": "6f1c2b1e-0000-4000-8000-00000000a002", "created_at": "2026-12-07T21:59:56.292760+08:00", "created_by": "u-detector", "updated_at": "2026-12-07T22:00:03.157295+08:00"}, "previous_disposition": "pending", "stale_assets_marked": ["6f1c2b1e-0000-4000-8000-000000000102"], "stale_assets_cleared": [], "audit_log_id": "2219a14e-eef0-43ef-ac23-6223452e59b2"}
-  [PASS] dispose Acme Brand as remove: expected HTTP 200, got 200
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000003/dispose {"disposition": "remove"}
+  -> HTTP 200
   stale_assets_marked=['6f1c2b1e-0000-4000-8000-000000000102']
-GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/assets  -> HTTP 200
-  [{"id": "6f1c2b1e-0000-4000-8000-000000000101", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "asset_type": "chapter", "title": "第一章 会员空间的会员", "content": "开场白：想参观请拨 13800001111 预约。", "is_stale": false, "stale_reason": null, "stale_hits": null, "stale_checked_at": "2026-12-07T22:00:03.466028+08:00"}, {"id": "6f1c2b1e-0000-4000-8000-000000000103", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "asset_type": "golden_quote", "title": "金句 08", "content": "产业资源连接靠的是长期信任。", "is_stale": false, "stale_reason": null, "stale_hits": null, "stale_checked_at": "2026-12-07T22:00:03.466028+08:00"}, {"id": "6f1c2b1e-0000-4000-8000-000000000104", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "asset_type": "clip_subtitle", "title": "切片字幕 02", "content": "这段只谈选址与招商。", "is_stale": false, "stale_reason": null, "stale_hits": null, "stale_checked_at": "2026-12-07T22:00:03.466028+08:00"}, 
+  [PASS] AC4 dispose 'Acme Brand' as remove: expected HTTP 200, got 200
+GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/assets
+  -> HTTP 200
   [PASS] list output assets: expected HTTP 200, got 200
-  asset chapter       第一章 会员空间的会员          is_stale=False stale_reason=None
-  asset golden_quote  金句 08                is_stale=False stale_reason=None
-  asset clip_subtitle 切片字幕 02              is_stale=False stale_reason=None
-  asset golden_quote  金句 07                is_stale=True stale_reason=contains removed fragment(s): Acme Brand
-  golden quotes: 2 total, 1 stale, 1 fresh
+  asset clip_subtitle 切片字幕 02 is_stale=False stale_reason=None
+  asset chapter       第一章 会员空间的会员 is_stale=False stale_reason=None
+  asset golden_quote  金句 07 is_stale=True stale_reason=contains removed fragment(s): Acme Brand
+  asset golden_quote  金句 08 is_stale=False stale_reason=None
+  golden quotes: hit=1 fresh=1
   [PASS] AC4 golden quote containing the removed fragment -> is_stale=true
   [PASS] AC4 golden quote without the fragment -> is_stale=false
-GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/flag-audit-logs  -> HTTP 200
-  {"items": [{"id": "2219a14e-eef0-43ef-ac23-6223452e59b2", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "flag_id": "6f1c2b1e-0000-4000-8000-000000000003", "action": "disposed", "actor_id": "u-editor-01", "actor_role": "content_editor", "status_before": "pending", "status_after": "remove", "note": null, "detail": {"flag_type": "third_party_brand", "fragment_text": "Acme Brand", "stale_assets_marked": ["6f1c2b1e-0000-4000-8000-000000000102"], "stale_assets_cleared": []}, "occurred_at": "2026-12-07T22:00:03.466028+08:00"}, {"id": "2d6ca1dd-828c-4b2f-a644-7c584be620a4", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "flag_id": "6f1c2b1e-0000-4000-8000-000000000001", "action": "disposed", "actor_id": "u-sup-01", "actor_role": "supervisor", "status_before": "need_license", "status_after": "keep", "note": "授权函已归档", "detail": {"flag_type": "personal_info", "fragment_text": "138000
+GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/flag-audit-logs
+  -> HTTP 200
   [PASS] audit trail: expected HTTP 200, got 200
-  audit u-editor-01/content_editor pending->remove at 2026-12-07T22:00:03.466028+08:00 note=None
-  audit u-sup-01/supervisor need_license->keep at 2026-12-07T22:00:01.755790+08:00 note=授权函已归档
-  audit u-editor-01/content_editor pending->need_license at 2026-12-07T21:59:59.069444+08:00 note=已向本人申请
-PATCH /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001 {"status": "ready"} -> HTTP 409
+  audit u-editor-01/content_editor pending->remove at 2026-12-08T00:50:27.603081+08:00 note=None
+  audit u-sup-01/supervisor need_license->keep at 2026-12-08T00:50:26.355251+08:00 note=授权函已归档
+  audit u-editor-01/content_editor pending->need_license at 2026-12-08T00:50:23.781094+08:00 note=已向本人申请
+  [PASS] audit rows for the three accepted disposals: expected 3, got 3
+PATCH /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001 {"status": "ready"}
+  -> HTTP 409
   {"detail": {"code": "project_not_ready", "message": "project has unresolved sensitive flags", "unresolved_count": 1, "pending_count": 1, "need_license_count": 0, "status_counts": {"pending": 1, "need_license": 0}, "blocking_statuses": ["pending", "need_license"]}}
-  [PASS] still blocked by the remaining pending flag: expected HTTP 409, got 409
-GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/readiness  -> HTTP 200
-  {"project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "ready": false, "unresolved_count": 1, "pending_count": 1, "need_license_count": 0, "status_counts": {"pending": 1, "need_license": 0}, "blocking_statuses": ["pending", "need_license"], "stale_asset_count": 1}
-  [PASS] readiness before the last disposition: expected HTTP 200, got 200
-  readiness={"project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "ready": false, "unresolved_count": 1, "pending_count": 1, "need_license_count": 0, "status_counts": {"pending": 1, "need_license": 0}, "blocking_statuses": ["pending", "need_license"], "stale_asset_count": 1}
-POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000002/dispose {"disposition": "keep", "note": "该企业已同意署名"} -> HTTP 200
-  {"flag": {"id": "6f1c2b1e-0000-4000-8000-000000000002", "project_id": "6f1c2b1e-0000-4000-8000-00000000b001", "fragment_text": "会员企业甲", "flag_type": "third_party_brand", "source": "auto", "context_before": "本期重点介绍会员企业甲的落地案例。", "context_after": "", "disposition": "keep", "disposition_note": "该企业已同意署名", "disposed_by": "u-editor-01", "disposed_at": "2026-12-07T22:00:07.059670+08:00", "version": 2, "org_id": "6f1c2b1e-0000-4000-8000-00000000a001", "site_id": "6f1c2b1e-0000-4000-8000-00000000a002", "created_at": "2026-12-07T21:59:56.292760+08:00", "created_by": "u-detector", "updated_at": "2026-12-07T22:00:07.147995+08:00"}, "previous_disposition": "pending", "stale_assets_marked": [], "stale_assets_cleared": [], "audit_log_id": "9228960d-f2a5-4e8f-b691-0203013fd139"}
+  [PASS] AC1 still blocked by the last pending flag: expected HTTP 409, got 409
+POST /api/ip/sensitive-flags/6f1c2b1e-0000-4000-8000-000000000002/dispose {"disposition": "keep", "note": "该企业已同意署名"}
+  -> HTTP 200
   [PASS] dispose last pending flag as keep: expected HTTP 200, got 200
-PATCH /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001 {"status": "ready"} -> HTTP 200
-  {"id": "6f1c2b1e-0000-4000-8000-00000000b001", "title": "会员空间播客第 12 期", "status": "ready", "ready_at": "2026-12-07T22:00:08.641778+08:00", "org_id": "6f1c2b1e-0000-4000-8000-00000000a001", "site_id": "6f1c2b1e-0000-4000-8000-00000000a002", "created_at": "2026-12-07T21:59:55.955959+08:00", "created_by": "u-seed", "updated_at": "2026-12-07T22:00:08.643786+08:00"}
-  [PASS] ready after every flag is disposed: expected HTTP 200, got 200
-  status=ready ready_at=2026-12-07T22:00:08.641778+08:00
-GET /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001/sensitive-flags?disposition=removed  -> HTTP 422
-  {"detail": [{"type": "string_pattern_mismatch", "loc": ["query", "disposition"], "msg": "String should match pattern '^(pending|keep|remove|need_license)$'", "input": "removed", "ctx": {"pattern": "^(pending|keep|remove|need_license)$"}}]}
-  [PASS] unknown filter value: expected HTTP 422, got 422
+PATCH /api/ip/projects/6f1c2b1e-0000-4000-8000-00000000b001 {"status": "ready"}
+  -> HTTP 200
+  status=ready ready_at=2026-12-08T00:50:30.829757+08:00
+  [PASS] AC1 ready after every flag is disposed: expected HTTP 200, got 200
 RESULT: ALL EXPECTATIONS PASSED

@@ -648,6 +648,7 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "additionalProperties": true,
                   "type": "object",
                   "title": "Response Healthz Healthz Get"
                 }
@@ -703,6 +704,7 @@
             "anyOf": [
               {
                 "items": {
+                  "additionalProperties": true,
                   "type": "object"
                 },
                 "type": "array"
@@ -826,6 +828,7 @@
           "detail": {
             "anyOf": [
               {
+                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -1096,6 +1099,7 @@
       "NotReadyError": {
         "properties": {
           "detail": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Detail",
             "description": "Machine readable gate detail; unresolved_count is the field the UI shows"
@@ -1327,6 +1331,13 @@
           "type": {
             "type": "string",
             "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
         "type": "object",
